@@ -1,0 +1,19 @@
+{% extends 'shop/base.html' %}
+{% block title %}我的订单 · 栖物集{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>我的订单</h1><a href="{% url 'shop:catalog' %}#products">继续选购</a></div>
+{% if page.object_list %}
+<div class="panel">
+  {% for order in page %}
+  <a class="order-row" href="{% url 'shop:order' order.number %}">
+    <span><strong>订单 {{ order.number|stringformat:"s"|slice:":8" }}</strong><small>{{ order.created_at|date:"Y-m-d H:i" }}</small></span>
+    <span class="status">{{ order.get_status_display }}</span>
+    <strong>¥{{ order.total }}</strong>
+  </a>
+  {% endfor %}
+</div>
+{% include 'shop/pagination.html' %}
+{% else %}
+<p class="empty">此浏览器会话中暂无订单。</p>
+{% endif %}
+{% endblock %}

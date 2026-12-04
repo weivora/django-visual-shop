@@ -1,0 +1,33 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+{% block title %}数据看板 · 栖物集{% endblock %}
+{% block head %}<script src="{% static 'shop/insights.js' %}" defer></script>{% endblock %}
+{% block content %}
+<section id="insights" data-url="{% url 'shop:dashboard_data' %}">
+  <div class="page-heading">
+    <div><h1>销售数据看板</h1><p class="muted">统计所选周期的模拟订单与销售件数。</p></div>
+    <label>统计周期<select id="period"><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select></label>
+  </div>
+  <p id="loading" role="status">正在加载数据…</p>
+  <noscript>请启用 JavaScript 查看订单分析。</noscript>
+  <div class="dashboard" id="report" hidden>
+    <div class="metric-grid">
+      <article class="panel metric"><h2>订单金额</h2><strong id="revenue"></strong></article>
+      <article class="panel metric"><h2>订单数量</h2><strong id="orders"></strong></article>
+      <article class="panel metric"><h2>销售件数</h2><strong id="units"></strong></article>
+    </div>
+    <article class="panel trend">
+      <h2>每日订单金额</h2>
+      <div class="chart"><canvas id="trend" role="img" aria-label="每日订单金额趋势图"></canvas></div>
+      <p id="trend-note" class="muted"></p>
+      <details><summary>查看每日明细</summary>
+        <table><thead><tr><th>日期</th><th>订单金额</th></tr></thead><tbody id="trend-table"></tbody></table>
+      </details>
+    </article>
+    <div class="chart-grid">
+      <article class="panel"><h2>分类销售额</h2><div id="categories" class="bars"></div></article>
+      <article class="panel"><h2>商品销量排行</h2><div id="top-products" class="bars"></div></article>
+    </div>
+  </div>
+</section>
+{% endblock %}

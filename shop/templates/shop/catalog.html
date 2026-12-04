@@ -1,0 +1,49 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+{% block title %}栖物集 · 日常好物{% endblock %}
+{% block content %}
+{% if not q and not category %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">桌面与居家</p>
+    <h1>把日常，<br>过得舒服一点。</h1>
+    <p>从一盏灯、一只杯子到一本笔记，找到适合自己生活节奏的小物件。</p>
+    <a class="button" href="#products">浏览商品 <span aria-hidden="true">↘</span></a>
+  </div>
+  <img class="hero-image" src="{% static 'shop/images/hero.jpg' %}" alt="木质书桌上的台灯、书本与绿植" fetchpriority="high">
+</section>
+{% endif %}
+<section id="products" class="catalog">
+  <div class="section-heading">
+    {% if q or category %}<h1>商品目录</h1>{% else %}<h2>商品目录</h2>{% endif %}
+    <p>共 {{ page.paginator.count }} 件商品</p>
+  </div>
+  <form class="filters" method="get" action="{% url 'shop:catalog' %}#products">
+    <label>搜索商品<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="例如：桌灯"></label>
+    <label>商品分类<select name="category">
+      <option value="">全部分类</option>
+      {% for item in categories %}<option value="{{ item.slug }}" {% if category == item.slug %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+    </select></label>
+    <label>排序<select name="sort">
+      <option value="default">默认排序</option>
+      <option value="price-low" {% if sort == 'price-low' %}selected{% endif %}>价格从低到高</option>
+      <option value="price-high" {% if sort == 'price-high' %}selected{% endif %}>价格从高到低</option>
+    </select></label>
+    <button class="button" type="submit">筛选</button>
+    {% if q or category or sort != 'default' %}<a class="muted" href="{% url 'shop:catalog' %}#products">清除筛选</a>{% endif %}
+  </form>
+  <div class="product-grid">
+    {% for product in page %}
+    <article class="product-card">
+      <a href="{% url 'shop:product' product.slug %}" class="product-image">{% include 'shop/image.html' %}</a>
+      <div class="product-copy">
+        <p class="eyebrow">{{ product.category.name }}</p>
+        <h3><a href="{% url 'shop:product' product.slug %}">{{ product.name }}</a></h3>
+        <div class="product-price"><strong>¥{{ product.price }}</strong>{% if not product.stock %}<span class="muted">已售罄</span>{% endif %}</div>
+      </div>
+    </article>
+    {% empty %}<p class="empty">没有找到符合条件的商品。</p>{% endfor %}
+  </div>
+  {% include 'shop/pagination.html' %}
+</section>
+{% endblock %}

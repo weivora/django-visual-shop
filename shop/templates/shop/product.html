@@ -1,0 +1,21 @@
+{% extends 'shop/base.html' %}
+{% block title %}{{ product.name }} · 栖物集{% endblock %}
+{% block content %}
+<p class="breadcrumb"><a href="{% url 'shop:catalog' %}#products">商品目录</a> / {{ product.category.name }}</p>
+<section class="detail">
+  <div class="product-image">{% include 'shop/image.html' %}</div>
+  <div class="detail-copy">
+    <h1>{{ product.name }}</h1>
+    <p class="detail-price">¥{{ product.price }}</p>
+    <p>{{ product.description }}</p>
+    {% if product.stock %}
+    <p class="muted">库存 {{ product.stock }} 件</p>
+    <form method="post" action="{% url 'shop:change_cart' product.id %}" class="inline-form">
+      {% csrf_token %}
+      <label>数量<input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" required></label>
+      <button name="action" value="add" class="button">加入购物车</button>
+    </form>
+    {% else %}<p class="notice">该商品已售罄。</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

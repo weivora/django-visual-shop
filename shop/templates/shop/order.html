@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+{% block title %}订单详情 · 栖物集{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>订单详情</h1><a href="{% url 'shop:orders' %}">查看我的订单</a></div>
+<section class="panel order-detail">
+  <p class="status">{{ order.get_status_display }}</p>
+  <dl>
+    <dt>订单编号</dt><dd>{{ order.number }}</dd>
+    <dt>下单时间</dt><dd>{{ order.created_at|date:"Y-m-d H:i" }}</dd>
+    <dt>收件人</dt><dd>{{ order.customer_name }}</dd>
+    <dt>配送地址</dt><dd>{{ order.address }}</dd>
+  </dl>
+  <table>
+    <thead><tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th></tr></thead>
+    <tbody>
+      {% for item in order.items.all %}
+      <tr><td>{{ item.product_name }}</td><td>¥{{ item.unit_price }}</td><td>{{ item.quantity }}</td><td>¥{{ item.subtotal }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="total"><span>订单金额</span><strong>¥{{ order.total }}</strong></p>
+</section>
+{% endblock %}

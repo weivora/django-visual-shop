@@ -1,0 +1,45 @@
+{% extends 'shop/base.html' %}
+{% block title %}购物车 · 栖物集{% endblock %}
+{% block content %}
+<div class="page-heading"><h1>购物车</h1><a href="{% url 'shop:catalog' %}#products">继续选购</a></div>
+{% for product_id in unavailable %}
+<form class="notice inline-form" method="post" action="{% url 'shop:change_cart' product_id %}">
+  {% csrf_token %}<span>有商品已下架，请移除后结算。</span><button class="secondary" name="action" value="remove">移除</button>
+</form>
+{% endfor %}
+{% if rows %}
+<div class="checkout-layout">
+  <div class="panel">
+    {% for row in rows %}
+    <article class="cart-row">
+      <a class="product-image" href="{% url 'shop:product' row.product.slug %}">{% include 'shop/image.html' with product=row.product %}</a>
+      <div>
+        <h2><a href="{% url 'shop:product' row.product.slug %}">{{ row.product.name }}</a></h2>
+        <p>单价 ¥{{ row.product.price }} · 库存 {{ row.product.stock }}</p>
+        <form method="post" action="{% url 'shop:change_cart' row.product.id %}" class="inline-form">
+          {% csrf_token %}
+          <label>数量<input type="number" name="quantity" value="{{ row.quantity }}" min="1" max="99" required></label>
+          <button class="secondary" name="action" value="update">更新</button>
+          <button class="text-button" name="action" value="remove" formnovalidate>移除</button>
+        </form>
+      </div>
+      <strong>¥{{ row.subtotal }}</strong>
+    </article>
+    {% endfor %}
+  </div>
+  <section class="panel checkout-panel">
+    <h2>订单结算</h2>
+    <p class="muted">演示订单可直接使用预填收件信息。</p>
+    <form method="post" action="{% url 'shop:checkout' %}" class="stack">
+      {% csrf_token %}{{ form.token }}
+      <label>{{ form.customer_name.label }}{{ form.customer_name }}</label>
+      <label>{{ form.address.label }}{{ form.address }}</label>
+      <p class="total"><span>合计</span><strong>¥{{ total }}</strong></p>
+      <button class="button" {% if unavailable %}disabled{% endif %}>提交模拟订单</button>
+    </form>
+  </section>
+</div>
+{% elif not unavailable %}
+<p class="empty">购物车还是空的。<a href="{% url 'shop:catalog' %}#products">去逛商城</a></p>
+{% endif %}
+{% endblock %}

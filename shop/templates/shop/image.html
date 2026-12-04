@@ -1,0 +1,6 @@
+{% load static %}
+{% if product.image %}
+  <img src="{% static 'shop/images/'|add:product.image %}" alt="{{ product.name }}" loading="lazy">
+{% else %}
+  <span class="image-placeholder">暂无图片</span>
+{% endif %}
